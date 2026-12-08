@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DataBengkel — Media Belajar Basis Data Ramah Pemula (SMKN 2 Surakarta)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- TOP HEADER: BERSIH, RINGKAS, RAMAH PEMULA -->
+  <header class="app-header">
+    <div class="header-brand">
+      <span class="brand-logo" aria-hidden="true">DB</span>
+      <div>
+        <h1>DataBengkel <span class="brand-badge">Edisi Pemula v3.0</span></h1>
+        <p>Belajar Merancang Tabel Basis Data Rapi &amp; Bebas Duplikasi &bull; Kelas X PPLG</p>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <label class="control-chip" for="caseSelector">
+        <span>Kasus:</span>
+        <select id="caseSelector" title="Pilih Studi Kasus LKPD">
+          <option value="perpustakaan">1. Perpustakaan Sekolah</option>
+          <option value="bengkel" selected>2. Bengkel Praktik PPLG</option>
+          <option value="penilaian">3. Penilaian Akademik</option>
+        </select>
+      </label>
+
+      <label class="control-chip" for="trackSelector">
+        <span>Jalur:</span>
+        <select id="trackSelector" title="Pilih Jalur LKPD">
+          <option value="A">Jalur A (Terpandu)</option>
+          <option value="B" selected>Jalur B (Reguler)</option>
+          <option value="C">Jalur C (+Tabel ke-4)</option>
+        </select>
+      </label>
+
+      <button id="btnTutorial" class="btn btn-tutorial" title="Panduan Interaksi & Cara Bermain">
+        ❓ Cara Main
+      </button>
+      <button id="btnTeamModal" class="btn btn-outline" title="Atur Nama Kelompok & Anggota">
+        👥 <span id="headerGroupLabel">Kelompok 1</span>
+      </button>
+      <button id="btnPocketbook" class="btn btn-outline" title="Buka Contekan Materi & Tipe Data">
+        📖 Buku Saku
+      </button>
+      <button id="btnK3lhCheck" class="btn btn-subtle" title="Istirahat Mata 20-20-20">
+        👁️ K3LH
+      </button>
+      <button id="btnTeacherDemo" class="btn btn-subtle" title="Khusus Guru: Buka Semua Tahap">
+        🔓 Guru
+      </button>
+      <button id="btnResetAll" class="btn btn-danger-soft" title="Ulangi dari Awal">
+        ↺ Ulang
+      </button>
+    </div>
+  </header>
+
+  <!-- PENGINGAT K3LH 20-20-20 (MUNCUL LEMBUT SAAT DIBUTUHKAN) -->
+  <div id="k3lhToast" class="k3lh-banner hidden" role="status" aria-live="polite">
+    <div class="k3lh-icon">👁️</div>
+    <div class="k3lh-text">
+      <strong>Jeda Sehat K3LH (Aturan Mata 20-20-20)</strong>
+      <span>Istirahatkan mata <strong>20 detik</strong> melihat ke arah jauh (<strong>±6 meter</strong>) dan tegakkan punggungmu sejenak ya!</span>
+    </div>
+    <button id="btnCloseK3lh" class="btn btn-primary btn-sm">Sudah Istirahat ✓</button>
+  </div>
+
+  <!-- NAVIGASI 4 TAHAP BELAJAR ( STEPPER JELAS & LEGA ) -->
+  <nav class="stage-stepper" aria-label="Tahapan Belajar Basis Data">
+    <div class="stepper-list" role="tablist">
+      <button class="step-btn active" data-stage="1" role="tab" aria-selected="true">
+        <span class="step-num">1</span>
+        <span class="step-label">Pisahkan Map Tabel</span>
+        <span class="step-icon" id="statusTab1">●</span>
+      </button>
+      <button class="step-btn locked" data-stage="2" role="tab" aria-selected="false" disabled>
+        <span class="step-num">2</span>
+        <span class="step-label">Atur Kunci &amp; Tipe Data</span>
+        <span class="step-icon" id="statusTab2">🔒</span>
+      </button>
+      <button class="step-btn locked" data-stage="3" role="tab" aria-selected="false" disabled>
+        <span class="step-num">3</span>
+        <span class="step-label">Isi 1 Baris &amp; Uji Tabel</span>
+        <span class="step-icon" id="statusTab3">🔒</span>
+      </button>
+      <button class="step-btn locked" data-stage="4" role="tab" aria-selected="false" disabled>
+        <span class="step-num">4</span>
+        <span class="step-label">8 Perintah Dasar DBMS</span>
+        <span class="step-icon" id="statusTab4">🔒</span>
+      </button>
+    </div>
+
+    <div class="score-bar">
+      <span class="save-indicator" id="autosaveBadge" title="Jawaban tersimpan otomatis">💾 Tersimpan</span>
+      <div class="score-chip">
+        Skor: <strong id="totalScoreDisplay">0</strong>/100
+        <span class="star-text" id="starRatingDisplay">☆☆☆</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- AREA UTAMA: SATU LAYAR SATU FOKUS (TANPA SIDEBAR SEMPIT) -->
+  <main class="workspace-main" id="ideCanvas">
+
+    <!-- ==================== TAHAP 1: KONSEP & PEMISAHAN TABEL ==================== -->
+    <section id="stageView1" class="stage-screen active">
+      <!-- Sub-step Switcher agar tidak menumpuk di satu layar -->
+      <div class="guide-banner">
+        <div class="guide-left">
+          <span class="guide-step-pill">TAHAP 1 (TP 1)</span>
+          <h2 id="s1MainHeading">Kenapa Buku Catatan Manual Sering Bikin Kacau?</h2>
+          <p id="s1MainSub">Kita mulai dengan 2 langkah ringan: (1A) Kenali istilah dasar lewat analogi lemari arsip, lalu (1B) Rapikan kolom data ke dalam map tabel yang benar.</p>
+        </div>
+        <div class="substep-pills">
+          <button type="button" id="btnSub1A" class="substep-btn active">Langkah 1A: Pemanasan (3 Soal)</button>
+          <button type="button" id="btnSub1B" class="substep-btn">Langkah 1B: Pisahkan ke Map Tabel</button>
+          <button type="button" class="btn btn-subtle btn-sm" data-open-tut="1" title="Lihat cara interaksi di Tahap 1">❓ Contoh Cara Main</button>
+        </div>
+      </div>
+
+      <div id="redundancyAlert" class="feedback-box feedback-warn hidden" role="alert">
+        <span class="fb-icon">💡</span>
+        <div class="fb-content">
+          <strong id="redundancyAlertTitle">Petunjuk:</strong>
+          <p id="redundancyAlertMsg"></p>
+        </div>
+        <button class="fb-close" id="btnCloseRedundancy" aria-label="Tutup">✕</button>
+      </div>
+
+      <!-- SUB-LAYAR 1A: PEMANASAN KONSEP DENGAN ANALOGI SEHARI-HARI -->
+      <div id="s1PartA" class="sub-panel">
+        <div class="card">
+          <div class="card-header">
+            <span>📘 Analogi Singkat: Basis Data = Lemari Arsip Digital yang Rapi</span>
+            <span class="pill pill-info" id="warmupStatusBadge">0 / 3 Benar</span>
+          </div>
+          <div class="card-body">
+            <div class="analogy-strip">
+              <div class="analogy-item">
+                <strong>🔹 Field (Kolom Data)</strong>
+                <span>1 kotak isian tunggal, misal: <code>nis</code> atau <code>nama_siswa</code>.</span>
+              </div>
+              <div class="analogy-item">
+                <strong>📄 Record (1 Baris Utuh)</strong>
+                <span>1 baris data lengkap milik satu siswa atau satu transaksi.</span>
+              </div>
+              <div class="analogy-item">
+                <strong>📁 File / Tabel (Map Arsip)</strong>
+                <span>Kumpulan baris sejenis, misal: <code>tabel_siswa</code>.</span>
+              </div>
+            </div>
+
+            <p class="helper-text">Jawab 3 pertanyaan ringan ini dulu yuk (bisa lihat <strong>📖 Buku Saku</strong> di atas kalau lupa):</p>
+            <div class="warmup-grid" id="s1WarmupGrid">
+              <!-- Diisi oleh script.js -->
+            </div>
+
+            <div class="panel-footer-right">
+              <button type="button" id="btnGoTo1B" class="btn btn-primary">
+                Lanjut ke Langkah 1B: Pisahkan Tabel →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-LAYAR 1B: PISAHKAN BUKU CATATAN BERANTAKAN KE MAP TABEL -->
+      <div id="s1PartB" class="sub-panel hidden">
+        <div class="s1-steps-hint">
+          <span><strong>Cara Main:</strong></span>
+          <span>1️⃣ Lihat kolom merah yang ditulis berulang-ulang di buku manual kiri.</span>
+          <span>2️⃣ Klik (atau seret) <strong>Kartu Kolom</strong> ke <strong>Map Tabel</strong> yang cocok di kanan.</span>
+          <span>3️⃣ <em>Awas!</em> Ada 2 kartu berlebih—jangan masukkan Nama/Judul ulang ke Tabel Transaksi!</span>
+        </div>
+
+        <div class="stage1-split">
+          <!-- Kiri: Contoh Buku Manual & Kartu Kolom -->
+          <div class="s1-left">
+            <div class="card">
+              <div class="card-header">
+                <span>📒 Contoh Catatan Manual yang Berantakan</span>
+                <span class="pill pill-danger">Nama &amp; No HP Berulang!</span>
+              </div>
+              <div class="card-body">
+                <div class="table-scroll">
+                  <table class="ledger-table" id="manualLedgerTable"></table>
+                </div>
+                <p class="small-note">Lihat baris Ahmad Fauzan: saat ia ganti No HP atau meminjam berkali-kali, datanya menumpuk dan beda-beda!</p>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <span>🗂️ Kartu Field (Kolom Data) — Klik Kartu Lalu Klik Map di Kanan</span>
+                <span class="pill pill-info" id="remainingCardsBadge">0 Kartu</span>
+              </div>
+              <div class="card-body">
+                <div class="chip-pool" id="fieldCardPool"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Kanan: 3 Map Tabel (4 di Jalur C) -->
+          <div class="s1-right">
+            <div id="s1TableDrawers" class="drawers-stack"></div>
+
+            <div class="stage-action-bar">
+              <button type="button" id="btnBackTo1A" class="btn btn-outline">← Kembali ke 1A</button>
+              <div class="action-right">
+                <span class="counter-pill" id="s1ProgressText">0 / 13 Kolom</span>
+                <button type="button" id="btnVerifyStage1" class="btn btn-primary">
+                  Periksa Hasil Pemisahan Tabel →
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAHAP 2: ATUR KUNCI, TIPE DATA & GARIS RELASI ==================== -->
+    <section id="stageView2" class="stage-screen">
+      <div class="guide-banner">
+        <div class="guide-left">
+          <span class="guide-step-pill">TAHAP 2 (TP 3)</span>
+          <h2>Atur Kunci Tabel, Jenis Data, &amp; Tarik Kabel Penghubung</h2>
+          <p id="s2SubtitleText">Kolom-kolom biasa sudah dibantu terisi. Kamu cukup melengkapi bagian yang berwarna kuning/kosong dan menghubungkan tombol <strong>🔑 PK</strong> ke <strong>🔗 FK</strong>!</p>
+        </div>
+        <div class="guide-actions">
+          <button type="button" class="btn btn-subtle" data-open-tut="2">❓ Cara Tarik Relasi</button>
+          <button id="btnAutoHintS2" class="btn btn-outline">🔍 Cek Apakah Sudah Benar</button>
+          <button id="btnProceedStage3" class="btn btn-primary">Simpan &amp; Lanjut Tahap 3 →</button>
+        </div>
+      </div>
+
+      <!-- Petunjuk 3 Langkah Mudah -->
+      <div id="s2FeedbackBanner" class="feedback-box feedback-info">
+        <span class="fb-icon" id="s2BannerIcon">💡</span>
+        <div class="fb-content" id="s2BannerBody">
+          <strong>3 Langkah Mudah di Layar Ini:</strong>
+          <span>(1) Pilih <b>🔑 PK (Kunci Utama)</b> untuk kode unik di tiap tabel &amp; <b>🔗 FK (Kunci Tamu)</b> di Tabel Transaksi. (2) Pilih <b>Jenis Data</b> &amp; <b>Ukuran</b> yang masuk akal. (3) Klik tombol <b>🔌 Tarik dari PK</b> lalu klik <b>🔗 Hubungkan FK</b>!</span>
+        </div>
+      </div>
+
+      <!-- Panel Tambahan Khusus Jalur C -->
+      <div id="jalurCRefPanel" class="card hidden">
+        <div class="card-header">
+          <span>🚀 Tantangan Tambahan Jalur C — Aturan Keamanan Relasi (Tabel ke-4)</span>
+          <span class="pill pill-info">Pengayaan Jalur C</span>
+        </div>
+        <div class="card-body ref-bar">
+          <p>Bagaimana sikap sistem jika kode petugas diubah atau data petugas mau dihapus padahal sudah punya riwayat transaksi?</p>
+          <div class="ref-selects">
+            <label>
+              Saat Kode Diubah (ON UPDATE):
+              <select id="selOnUpdate" class="easy-select">
+                <option value="">-- Pilih --</option>
+                <option value="CASCADE">Ikut Perbarui Otomatis (CASCADE)</option>
+                <option value="NO ACTION">Biarkan Saja (NO ACTION)</option>
+              </select>
+            </label>
+            <label>
+              Saat Petugas Dihapus (ON DELETE):
+              <select id="selOnDelete" class="easy-select">
+                <option value="">-- Pilih --</option>
+                <option value="RESTRICT">Cegah Hapus Agar Riwayat Aman (RESTRICT)</option>
+                <option value="CASCADE">Ikut Hapus Semua Riwayat! (CASCADE)</option>
+              </select>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kanvas Diagram Tabel -->
+      <div class="eer-board" id="eerWorkspace">
+        <svg class="eer-svg" id="eerSvgLayer" aria-hidden="true"></svg>
+        <div class="eer-columns" id="eerTablesGrid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAHAP 3: ISI 1 BARIS CONTOH & UJI TABEL ==================== -->
+    <section id="stageView3" class="stage-screen">
+      <div class="guide-banner">
+        <div class="guide-left">
+          <span class="guide-step-pill">TAHAP 3 (TP 3 &amp; TP 4)</span>
+          <h2>Lengkapi Baris ke-3 (Record) &amp; Uji Ketahanan Tabelmu!</h2>
+          <p>Baris #1 dan #2 sudah terisi sebagai contoh pola. Kamu cukup <strong>mengisi Baris #3 saja</strong> di tiap tabel, lalu klik <strong>▶ Uji Tabel Sekarang</strong>!</p>
+        </div>
+        <div class="guide-actions">
+          <button type="button" class="btn btn-subtle" data-open-tut="3">❓ Cara Isi &amp; Uji</button>
+          <button id="btnBackToStage2" class="btn btn-outline">← Perbaiki Tahap 2</button>
+          <button id="btnRunDbmsAudit" class="btn btn-success">▶ Uji Tabel Sekarang</button>
+          <button id="btnProceedStage4" class="btn btn-primary hidden">Lanjut Tahap 4 →</button>
+        </div>
+      </div>
+
+      <!-- Bagian A: Simulasi 3 Record (2 Terisi Otomatis + 1 Baris Praktik Siswa) -->
+      <div class="card">
+        <div class="card-header">
+          <span>📝 Praktik Mengisi Record (Baris Data) — Cukup Isi Baris #3 di Tiap Tab Tabel!</span>
+          <div class="header-btns">
+            <span class="pill pill-info" id="recordValidBadge">Lengkapi Baris #3</span>
+            <button type="button" id="btnTryFakeFk" class="btn btn-subtle btn-sm" title="Lihat apa yang terjadi jika memasukkan kode yang belum terdaftar">
+              🧪 Coba Tes Kode Palsu
+            </button>
+            <button type="button" id="btnFillSampleRecords" class="btn btn-subtle btn-sm" title="Bantu isi contoh baris ke-3 yang benar">
+              ✨ Bantu Isi Contoh Baris #3
+            </button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div id="recordValidationAlert" class="feedback-box feedback-info hidden"></div>
+
+          <div class="table-tabs" id="recordTablesTabs"></div>
+          <div id="recordSimulatorContainer" class="table-scroll"></div>
+        </div>
+      </div>
+
+      <!-- Bagian B: Hasil 5 Uji Kasus Nyata -->
+      <div class="card">
+        <div class="card-header">
+          <span>🛡️ Hasil Pemeriksaan 5 Masalah Nyata (Audit Kualitas Tabel)</span>
+          <span class="pill pill-info" id="auditSummaryBadge">Belum Diuji</span>
+        </div>
+        <div class="card-body">
+          <div class="audit-grid" id="auditCardsGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAHAP 4: 8 OPERASI DASAR TANPA PANIK TIMER ==================== -->
+    <section id="stageView4" class="stage-screen">
+      <div class="guide-banner">
+        <div class="guide-left">
+          <span class="guide-step-pill">TAHAP 4 (TP 2 &amp; REFLEKSI)</span>
+          <h2>Tebak 8 Perintah Dasar Basis Data (Santai Tanpa Batas Waktu!)</h2>
+          <p>Baca kata kunci yang <strong>ditebalkan</strong> pada cerita di bawah, lalu pilih tombol operasi basis data yang paling cocok.</p>
+        </div>
+        <div class="guide-actions">
+          <button type="button" class="btn btn-subtle" data-open-tut="4">❓ Cara Menjawab</button>
+          <button id="btnStartStage4" class="btn btn-outline">↻ Ulangi Soal dari Awal</button>
+          <button id="btnShowCertificate" class="btn btn-success hidden">🏆 Lihat &amp; Unduh Sertifikat (.PNG)</button>
+        </div>
+      </div>
+
+      <div class="s4-container">
+        <!-- Kartu Soal Cerita -->
+        <div class="card s4-question-card">
+          <div class="card-header">
+            <span id="s4QuestionCounter">Soal 1 dari 8</span>
+            <span class="pill pill-ok" id="s4MiniScore">Benar: 0 / 8</span>
+          </div>
+          <div class="card-body s4-question-body">
+            <span class="scenario-badge" id="s4ScenarioCategory">Situasi di Lapangan</span>
+            <h3 class="scenario-prompt" id="s4ScenarioText"></h3>
+
+            <!-- Umpan Balik Ramah Pemula Setelah Klik -->
+            <div id="s4FeedbackBox" class="s4-feedback hidden">
+              <div id="s4FeedbackText" class="s4-fb-msg"></div>
+              <div class="sql-box" id="s4SqlPreview"></div>
+              <button type="button" id="btnNextS4" class="btn btn-primary">Soal Berikutnya →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 8 Tombol Operasi Dibagi 2 Kelompok Jelas -->
+        <div class="ops-groups-wrap" id="s4OperationsGrid">
+          <!-- Diisi oleh script.js -->
+        </div>
+
+        <!-- Kotak Refleksi Singkat (Exit Ticket) -->
+        <div class="card" id="reflectionCard">
+          <div class="card-header">
+            <span>🌟 Catatan Refleksi Singkat Kelompokmu (Exit Ticket)</span>
+            <span class="pill pill-info">Opsional • Tercetak di Sertifikat</span>
+          </div>
+          <div class="card-body">
+            <div class="form-two-col">
+              <div class="field-group">
+                <label for="inputRefMastered">Hal paling seru / paling kamu pahami hari ini:</label>
+                <input type="text" id="inputRefMastered" class="text-input" placeholder="Contoh: Paham bedanya PK dan FK supaya data tidak dobel..." />
+              </div>
+              <div class="field-group">
+                <label for="inputRefImprove">Hal yang masih ingin dipelajari lebih lanjut:</label>
+                <input type="text" id="inputRefImprove" class="text-input" placeholder="Contoh: Ingin mencoba praktik mengetik perintah SQL langsung..." />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- PANEL LOG DBMS TERSEMBUNYI / BISA DIBUKA-TUTUP (TIDAK MEMENUHI LAYAR) -->
+  <footer class="bottom-bar">
+    <div class="bottom-bar-header">
+      <button type="button" id="btnToggleLog" class="log-toggle-btn">
+        💻 Catatan Aktivitas DBMS (<span id="logCountBadge">0</span>) <span id="logCaret">▲ Buka</span>
+      </button>
+      <span class="team-mini-info" id="footerRoleSummary">db_bengkel_pplg</span>
+    </div>
+    <div id="logDrawerBody" class="log-drawer hidden">
+      <div class="log-drawer-tools">
+        <span>Riwayat Perintah &amp; Pemeriksaan Sistem:</span>
+        <button id="btnClearLog" class="link-btn">Bersihkan</button>
+      </div>
+      <div class="log-scroll" id="outputLogScroll">
+        <table class="log-table">
+          <tbody id="dbmsLogBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL 1: PENGATURAN KELOMPOK & JALUR ==================== -->
+  <div id="teamModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>👋 Selamat Datang! Atur Kelompok &amp; Studi Kasus</h3>
+        <button class="modal-close" data-close="teamModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-intro">
+          Isi nama kelompok dan anggota timmu (4 peran sesuai LKPD). Kamu bisa langsung klik <strong>Mulai Belajar Sekarang</strong>!
+        </p>
+        <div class="form-two-col">
+          <div class="field-group">
+            <label for="inputGroupName">Nama Kelompok &amp; Kelas</label>
+            <input type="text" id="inputGroupName" class="text-input" value="Kelompok 1 — X PPLG 1" />
+          </div>
+          <div class="field-group">
+            <label for="inputTrackModal">Pilih Jalur LKPD</label>
+            <select id="inputTrackModal" class="text-input">
+              <option value="A">Jalur A — Terpandu (Banyak Petunjuk)</option>
+              <option value="B" selected>Jalur B — Reguler (3 Tabel Utama)</option>
+              <option value="C">Jalur C — Pengayaan (+ Tabel ke-4)</option>
+            </select>
+          </div>
+          <div class="field-group full-span">
+            <label for="inputCaseModal">Pilih Studi Kasus Sekolah</label>
+            <select id="inputCaseModal" class="text-input">
+              <option value="perpustakaan">Kasus 1: Sistem Perpustakaan Sekolah</option>
+              <option value="bengkel" selected>Kasus 2: Sistem Bengkel Praktik PPLG</option>
+              <option value="penilaian">Kasus 3: Sistem Penilaian Akademik</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="inputRoleAnalyst">1. System Analyst (Penganalisis Kasus)</label>
+            <input type="text" id="inputRoleAnalyst" class="text-input" value="Siswa 1" />
+          </div>
+          <div class="field-group">
+            <label for="inputRoleArchitect">2. Database Architect (Perancang Tabel)</label>
+            <input type="text" id="inputRoleArchitect" class="text-input" value="Siswa 2" />
+          </div>
+          <div class="field-group">
+            <label for="inputRoleEngineer">3. Relationship Engineer (Penghubung PK–FK)</label>
+            <input type="text" id="inputRoleEngineer" class="text-input" value="Siswa 3" />
+          </div>
+          <div class="field-group">
+            <label for="inputRoleTester">4. QA Tester &amp; Presenter (Penguji Data)</label>
+            <input type="text" id="inputRoleTester" class="text-input" value="Siswa 4" />
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btnSaveTeam" class="btn btn-primary">Simpan &amp; Lihat Cara Main →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL TUTORIAL INTERAKTIF (5 SLIDE PANDUAN) ==================== -->
+  <div id="tutorialModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3>❓ Panduan Interaktif: Apa Saja yang Bisa Kamu Lakukan di Web Ini?</h3>
+        <button class="modal-close" data-close="tutorialModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <!-- Tab Navigasi 5 Slide Tutorial -->
+        <div class="tut-nav-tabs" id="tutNavTabs">
+          <button type="button" class="tut-tab active" data-tut-idx="0">🗺️ Menu &amp; Fitur</button>
+          <button type="button" class="tut-tab" data-tut-idx="1">1️⃣ Tahap 1 (Map)</button>
+          <button type="button" class="tut-tab" data-tut-idx="2">2️⃣ Tahap 2 (Relasi)</button>
+          <button type="button" class="tut-tab" data-tut-idx="3">3️⃣ Tahap 3 (Record)</button>
+          <button type="button" class="tut-tab" data-tut-idx="4">4️⃣ Tahap 4 &amp; Sertifikat</button>
+        </div>
+
+        <!-- SLIDE 0: GAMBARAN UMUM & TOMBOL MENU -->
+        <div class="tut-slide active" data-tut-slide="0">
+          <div class="tut-hero">
+            <h4>Selamat Datang di DataBengkel! 🎯</h4>
+            <p>Di web ini kamu belajar merancang tabel basis data langkah demi langkah dari <strong>Tahap 1 sampai Tahap 4</strong> tanpa perlu takut salah, karena semua jawaban tersimpan otomatis.</p>
+          </div>
+          <div class="tut-feature-grid">
+            <div class="tut-feat-card">
+              <span class="tut-feat-icon">🗂️</span>
+              <div>
+                <strong>Pilih Kasus &amp; Jalur (A / B / C)</strong>
+                <p>Di pojok kanan atas, pilih 1 dari 3 kasus sekolah (Perpustakaan, Bengkel, Penilaian) dan Jalur LKPD sesuai arahan gurumu.</p>
+              </div>
+            </div>
+            <div class="tut-feat-card">
+              <span class="tut-feat-icon">📖</span>
+              <div>
+                <strong>Tombol Buku Saku (Contekan Resmi)</strong>
+                <p>Lupa bedanya <code>VARCHAR</code> dan <code>INT</code>? Klik tombol <strong>📖 Buku Saku</strong> kapan saja tanpa kehilangan progresmu!</p>
+              </div>
+            </div>
+            <div class="tut-feat-card">
+              <span class="tut-feat-icon">💾</span>
+              <div>
+                <strong>Tersimpan Otomatis &amp; Aman Refresh</strong>
+                <p>Setiap klik dan ketikanmu langsung tersimpan di browser. Kalau halaman tak sengaja tertutup, pekerjaanmu tetap aman.</p>
+              </div>
+            </div>
+            <div class="tut-feat-card">
+              <span class="tut-feat-icon">💻</span>
+              <div>
+                <strong>Catatan Aktivitas DBMS &amp; K3LH</strong>
+                <p>Klik bilah bawah <strong>💻 Catatan Aktivitas DBMS</strong> jika ingin mengintip log perintah SQL, dan klik <strong>👁️ K3LH</strong> untuk panduan istirahat mata.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SLIDE 1: INTERAKSI TAHAP 1 -->
+        <div class="tut-slide" data-tut-slide="1">
+          <div class="tut-hero">
+            <h4>1️⃣ Interaksi di Tahap 1: Kuis Analogi &amp; Memasukkan Kartu ke Map Tabel</h4>
+            <p>Tahap 1 punya 2 sub-layar yang bisa kamu pindah lewat tombol <strong>Langkah 1A</strong> dan <strong>Langkah 1B</strong>:</p>
+          </div>
+
+          <div class="tut-demo-box">
+            <div class="tut-demo-title">Contoh Cara Memindahkan Kartu Kolom (Bisa Klik atau Drag &amp; Drop!):</div>
+            <div class="tut-flow-row">
+              <span class="tut-mock-chip">🔹 nis</span>
+              <span class="tut-arrow">➔ Klik kartu (atau seret) ➔</span>
+              <span class="tut-mock-drawer">📁 tabel_siswa (Klik Map Ini)</span>
+              <span class="tut-arrow">➔ Masuk! ➔</span>
+              <span class="tut-mock-placed">nis <b>×</b></span>
+            </div>
+          </div>
+
+          <ul class="tut-checklist">
+            <li><strong>Langkah 1A (Pemanasan):</strong> Pilih jawaban pada 3 kotak dropdown sampai ketiganya berubah warna menjadi <strong>Hijau</strong>, lalu klik tombol lanjut ke 1B.</li>
+            <li><strong>Langkah 1B (Memisahkan Tabel):</strong> Klik salah satu kartu biru (misal <code>🔹 kode_alat</code>), lalu klik kotak <strong>Map Tabel</strong> tujuan di sebelah kanan.</li>
+            <li><strong>Salah Taruh Kartu?</strong> Tenang! Cukup klik tanda silang kecil <strong><code>×</code></strong> pada kartu hijau untuk mengembalikannya.</li>
+            <li><strong>Tips Penting:</strong> Sisakan <strong>2 kartu duplikat</strong> di bank kartu—jangan masukkan Nama Siswa atau Judul Buku ulang ke dalam Tabel Transaksi!</li>
+          </ul>
+        </div>
+
+        <!-- SLIDE 2: INTERAKSI TAHAP 2 -->
+        <div class="tut-slide" data-tut-slide="2">
+          <div class="tut-hero">
+            <h4>2️⃣ Interaksi di Tahap 2: Pilih Kunci, Ukuran, &amp; Tarik Kabel Penghubung</h4>
+            <p>Perhatikan baris yang berwarna <strong>kuning lembut</strong> dan ada tulisan petunjuk <code>💡</code>. Kamu cukup mengatur dropdown tanpa perlu mengetik angka manual!</p>
+          </div>
+
+          <div class="tut-demo-box">
+            <div class="tut-demo-title">Cara Menarik Garis Kabel Relasi (Cukup 2 Klik Mudah!):</div>
+            <div class="tut-flow-row">
+              <span class="tut-mock-pk">1. Klik 🔌 Tarik dari PK (di Kiri)</span>
+              <span class="tut-arrow">━━━ garis hijau ━━▶</span>
+              <span class="tut-mock-fk">2. Klik 🔗 Hubungkan FK (di Kanan)</span>
+              <span class="tut-arrow">➔</span>
+              <span class="tut-mock-ok">✓ Terhubung!</span>
+            </div>
+          </div>
+
+          <ul class="tut-checklist">
+            <li><strong>Pilih Peran Kunci:</strong> Setiap tabel wajib punya 1 <strong><code>🔑 PK (Kunci Utama)</code></strong>. Saat PK dipilih, aturan <em>Unik &amp; Wajib Isi</em> langsung aktif otomatis!</li>
+            <li><strong>Pilih Ukuran &amp; Jenis Data:</strong> Ubah ukuran nama barang/buku yang masih <code>5 (Sangat Pendek)</code> menjadi <strong><code>50 (Panjang Aman)</code></strong>, dan ubah kolom stok/nilai menjadi <strong><code>INT (Angka Hitung)</code></strong>.</li>
+            <li><strong>Pasang Kabel Relasi:</strong> Ubah kolom kode tamu di Tabel Transaksi kanan menjadi <strong><code>🔗 FK (Kunci Tamu)</code></strong>, lalu klik tombol kuning <strong>🔌 Tarik dari PK</strong> diikuti tombol biru <strong>🔗 Hubungkan FK</strong>.</li>
+            <li><strong>Cek Sebelum Lanjut:</strong> Klik tombol <strong>🔍 Cek Apakah Sudah Benar</strong> untuk melihat bagian mana yang masih terlewat.</li>
+          </ul>
+        </div>
+
+        <!-- SLIDE 3: INTERAKSI TAHAP 3 -->
+        <div class="tut-slide" data-tut-slide="3">
+          <div class="tut-hero">
+            <h4>3️⃣ Interaksi di Tahap 3: Cukup Isi Baris #3 &amp; Eksperimen Kode Palsu!</h4>
+            <p>Kamu tidak perlu mengetik banyak data dari nol! <strong>Contoh #1 dan Contoh #2</strong> sudah terisi otomatis untuk kamu amati polanya.</p>
+          </div>
+
+          <div class="tut-demo-box">
+            <div class="tut-demo-title">Urutan Tombol yang Bisa Kamu Coba di Tahap 3:</div>
+            <div class="tut-flow-row">
+              <span class="tut-mock-tab">✏️ Klik tiap Tab Tabel</span>
+              <span class="tut-arrow">➔</span>
+              <span class="tut-mock-row3">Isi Baris Kuning #3</span>
+              <span class="tut-arrow">➔</span>
+              <span class="tut-mock-ok">▶ Uji Tabel Sekarang</span>
+            </div>
+          </div>
+
+          <ul class="tut-checklist">
+            <li><strong>Pindah Tab Tabel:</strong> Klik tab semua tabel satu per satu (misal <code>tabel_siswa</code>, <code>tabel_alat</code>, <code>tabel_peminjaman</code>), lalu lengkapi kotak pada baris berwarna kuning (<strong><code>✏️ Isi Baris #3</code></strong>).</li>
+            <li><strong>Aturan Emas:</strong> Kode PK di Baris #3 tidak boleh sama dengan Contoh #1 &amp; #2, sedangkan kode FK di Tabel Transaksi <strong>harus memilih kode yang sudah ada</strong> di Tabel Master!</li>
+            <li><strong>Fitur Eksperimen Seru:</strong> Klik tombol <strong><code>🧪 Coba Tes Kode Palsu</code></strong> untuk melihat bagaimana sistem DBMS menolak NIS ilegal (`999999`), atau klik <strong><code>✨ Bantu Isi Contoh Baris #3</code></strong> jika butuh contoh cepat.</li>
+            <li><strong>Jalankan Pemeriksaan:</strong> Tekan tombol hijau <strong><code>▶ Uji Tabel Sekarang</code></strong> sampai kelima kartu pemeriksaan bertuliskan <strong>AMAN ✓</strong>.</li>
+          </ul>
+        </div>
+
+        <!-- SLIDE 4: INTERAKSI TAHAP 4 & SERTIFIKAT -->
+        <div class="tut-slide" data-tut-slide="4">
+          <div class="tut-hero">
+            <h4>4️⃣ Interaksi di Tahap 4: Tebak 8 Operasi DBMS &amp; Unduh Sertifikat (.PNG)</h4>
+            <p>Tahap terakhir ini santai <strong>tanpa batas waktu (timer)</strong> supaya kamu bisa memahami fungsi setiap perintah basis data.</p>
+          </div>
+
+          <div class="tut-demo-box">
+            <div class="tut-demo-title">Cara Menjawab &amp; Mengambil Sertifikat Kelompok:</div>
+            <div class="tut-flow-row">
+              <span class="tut-mock-pk">Baca Kata Kunci Tebal</span>
+              <span class="tut-arrow">➔</span>
+              <span class="tut-mock-chip">Klik 1 dari 8 Tombol Operasi</span>
+              <span class="tut-arrow">➔</span>
+              <span class="tut-mock-ok">🏆 Unduh Sertifikat (.PNG)</span>
+            </div>
+          </div>
+
+          <ul class="tut-checklist">
+            <li><strong>Perhatikan Kata Kunci Berwarna Kuning:</strong> Jika soalnya menyebut <em>"membuat wadah tabel baru"</em> pilih <code>CREATE TABLE</code>; jika menyebut <em>"menambahkan 1 baris baru"</em> pilih <code>INSERT</code>.</li>
+            <li><strong>Baca Penjelasan &amp; Contoh SQL:</strong> Setiap kali memilih jawaban, sistem menampilkan penjelasan singkat dan contoh kode SQL aslinya sebelum kamu klik <strong>Soal Berikutnya →</strong>.</li>
+            <li><strong>Isi Refleksi (Exit Ticket):</strong> Ketik kesan singkat kelompokmu di bagian bawah halaman—tulisan ini akan ikut tercetak di sertifikat!</li>
+            <li><strong>Unduh Bukti Belajar:</strong> Klik <strong><code>🏆 Lihat &amp; Unduh Sertifikat (.PNG)</code></strong> untuk menyimpan gambar sertifikat kelompokmu dan unggah ke Google Classroom / LMS.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="modal-footer tut-footer">
+        <span class="tut-page-indicator" id="tutPageIndicator">Halaman 1 dari 5</span>
+        <div class="tut-nav-btns">
+          <button type="button" id="btnTutPrev" class="btn btn-outline" disabled>← Sebelumnya</button>
+          <button type="button" id="btnTutNext" class="btn btn-primary">Selanjutnya →</button>
+          <button type="button" id="btnTutFinish" class="btn btn-success hidden" data-close="tutorialModal">Siap Praktik Sekarang! 🚀</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: BUKU SAKU RAMAH PEMULA ==================== -->
+  <div id="pocketbookModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3>📖 Buku Saku Basis Data (Contekan Mudah Pemula)</h3>
+        <button class="modal-close" data-close="pocketbookModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="ref-block">
+          <h4>1. Istilah Dasar &amp; 3 Tingkatan Skema (TP 1)</h4>
+          <ul class="ref-bullets">
+            <li><strong>Field (Kolom):</strong> 1 item data (contoh: <code>nis</code>). &rarr; <strong>Record (Baris):</strong> 1 baris data lengkap. &rarr; <strong>File (Tabel):</strong> 1 kumpulan tabel utuh.</li>
+            <li><strong>4 Komponen Pembangun:</strong> Item Data (<em>Data Items</em>), Relasi (<em>Relationship</em>), Aturan Validasi (<em>Constraints</em>), dan Skema (<em>Schema</em>).</li>
+            <li><strong>3 Tingkatan Skema:</strong>
+              <ul>
+                <li><strong>Skema Penyimpanan:</strong> Cara data disimpan di harddisk/server fisik.</li>
+                <li><strong>Skema Konseptual:</strong> Rancangan seluruh tabel dan relasi penghubungnya.</li>
+                <li><strong>Skema Eksternal:</strong> Tampilan layar yang berbeda sesuai hak akses (misal tampilan Siswa beda dengan tampilan Admin).</li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+
+        <div class="ref-block">
+          <h4>2. Lima Komponen Sistem &amp; Keuntungan DBMS (TP 2)</h4>
+          <ul class="ref-bullets">
+            <li><strong>5 Komponen Sistem Basis Data:</strong> (1) Perangkat Keras / Komputer (<em>Hardware</em>), (2) Sistem Operasi, (3) Basis Data, (4) Aplikasi Pengelola / <strong>DBMS</strong> (seperti MySQL/SQLite), dan (5) Pengguna (<em>User</em>).</li>
+            <li><strong>Kenapa Pakai DBMS?</strong> Mencegah data ganda (redundansi), data selalu konsisten, aman, bisa diakses bersama, dan terjaga kevalidannya.</li>
+          </ul>
+        </div>
+
+        <div class="ref-block">
+          <h4>3. Cara Memilih Jenis Data (Tipe Data) &amp; Kunci (TP 3)</h4>
+          <table class="simple-ref-table">
+            <thead>
+              <tr>
+                <th>Pilihan</th>
+                <th>Kapan Dipakai?</th>
+                <th>Contoh</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>VARCHAR</code> (Teks/Kode)</td>
+                <td>Huruf, nama, judul, atau angka kode yang <strong>tidak dihitung matematika</strong> (seperti NIS &amp; No HP).</td>
+                <td><code>nis</code> (Pendek 10), <code>nama_alat</code> (Panjang 50)</td>
+              </tr>
+              <tr>
+                <td><code>INT</code> (Angka Hitung)</td>
+                <td>Angka bulat yang bisa ditambah/dikurangi/dihitung rata-rata.</td>
+                <td><code>jumlah_stok</code>, <code>kkm</code>, <code>nilai_akhir</code></td>
+              </tr>
+              <tr>
+                <td><code>DATE</code> (Tanggal)</td>
+                <td>Tanggal kalender (Tahun-Bulan-Hari).</td>
+                <td><code>tanggal_pinjam</code> (2026-08-10)</td>
+              </tr>
+              <tr>
+                <td><code>BOOLEAN</code> (Ya/Tidak)</td>
+                <td>Status dua pilihan saja: Benar/Salah atau Sudah/Belum.</td>
+                <td><code>status_kembali</code> (TRUE / FALSE)</td>
+              </tr>
+              <tr>
+                <td><code>🔑 PK</code> vs <code>🔗 FK</code></td>
+                <td><strong>PK (Primary Key):</strong> Kode unik utama di tabel asal (wajib isi &amp; tak boleh kembar).<br/><strong>FK (Foreign Key):</strong> Kode tamu di tabel transaksi untuk menunjuk ke PK tabel asal tanpa menulis ulang nama!</td>
+                <td><code>nis</code> jadi <strong>PK</strong> di <code>tabel_siswa</code>, lalu dipanggil jadi <strong>FK</strong> di <code>tabel_peminjaman</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="ref-block">
+          <h4>4. Delapan Operasi Dasar Basis Data (Fathansyah)</h4>
+          <ul class="ref-bullets">
+            <li><strong>Mengatur Wadah:</strong> <code>CREATE DATABASE</code> (buat database baru), <code>DROP DATABASE</code> (hapus database), <code>CREATE TABLE</code> (buat tabel baru), <code>DROP TABLE</code> (hapus tabel).</li>
+            <li><strong>Mengolah Isi Baris Data:</strong> <code>INSERT</code> (tambah baris baru), <code>RETRIEVE/SEARCH</code> (cari/lihat data), <code>UPDATE</code> (ubah isi data lama), <code>DELETE</code> (hapus 1 baris data).</li>
+          </ul>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" data-close="pocketbookModal">Mengerti, Tutup Buku Saku</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: SERTIFIKAT ==================== -->
+  <div id="certificateModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3>🏆 Sertifikat Penyelesaian Proyek Basis Data</h3>
+        <button class="modal-close" data-close="certificateModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="cert-wrap">
+          <canvas id="certificateCanvas" width="920" height="600"></canvas>
+        </div>
+        <p class="small-note" style="text-align:center; margin-top:10px;">
+          Klik tombol hijau di bawah untuk mengunduh gambar <strong>.PNG</strong> dan kumpulkan ke Google Classroom / LMS kelasmu!
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" data-close="certificateModal">Kembali</button>
+        <button id="btnDownloadCertPng" class="btn btn-success">⬇ Unduh Sertifikat (.PNG)</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

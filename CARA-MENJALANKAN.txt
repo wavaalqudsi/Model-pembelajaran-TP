@@ -1,0 +1,16 @@
+DataBengkel: Media Belajar Basis Data Ramah Pemula (Edisi Pemula v3.0)
+======================================================================
+Media Pembelajaran Interaktif Dasar-Dasar PPLG (Kelas X / Fase E)
+SMK Negeri 2 Surakarta • Penyusun: Wava Al Qudsi
+
+Keunggulan Edisi Pemula v3.0 (Tetap 100% Sinkron Modul Ajar & LKPD):
+1. Satu Layar Satu Fokus -> Bebas tampilan rumit, Tahap 1 dibagi menjadi 1A (Analogi) & 1B (Map Tabel), log DBMS terlipat rapi di bawah.
+2. Bahasa Ramah Pemula   -> Istilah teknis selalu didampingi analogi sehari-hari (Field/Kolom, Record/Baris, PK/Kunci Utama, FK/Kunci Tamu).
+3. Tahap 2 Anti-Ribet    -> Ukuran karakter cukup dipilih lewat dropdown (tanpa ketik angka), aturan PK otomatis Unik & Wajib Isi, tombol relasi besar.
+4. Tahap 3 Hemat Ketik   -> Baris #1 & #2 sudah terisi sebagai contoh pola; siswa cukup mengisi Baris #3 saja + fitur "Coba Tes Kode Palsu".
+5. Tahap 4 Tanpa Panik   -> 8 Operasi Dasar Fathansyah disajikan santai tanpa hitung mundur, dengan kata kunci tebal & penjelasan ramah tiap soal.
+6. Tetap Lengkap         -> Mendukung 3 Studi Kasus LKPD, Diferensiasi Jalur A/B/C, Auto-Save localStorage, K3LH 20-20-20, Exit Ticket, & Sertifikat PNG.
+
+Cara Menjalankan (100% Offline maupun GitHub Pages):
+- Offline di PC Lab: Pastikan index.html, style.css, dan script.js berada di satu folder yang sama, lalu klik dua kali index.html.
+- Hosting GitHub Pages: Unggah ketiga file ke root repositori GitHub, lalu aktifkan Settings -> Pages -> Branch main (root).
